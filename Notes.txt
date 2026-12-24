@@ -1,0 +1,50 @@
+npx expo prebuild --platform android --clean
+npx expo prebuild --platform android
+
+cd /android
+
+>openssl rand -hex 32
+
+// Need java sdk
+> keytool -genkeypair -v -storetype PKCS12 -keystore my-upload-key.keystore -alias my-key-alias -keyalg RSA -keysize 2048 -validity 10000
+
+//once created the "my-upload-key.keystore" in root move to /android/app/my-upload-key.keystore
+
+// in "%USERPROFILE%\.gradle\gradle.properties" add:
+android.cmakeVersion=3.31.6
+
+android/gradle.properties:
+android.cmakeVersion=3.31.6
+MYAPP_UPLOAD_STORE_FILE=my-upload-key.keystore
+MYAPP_UPLOAD_KEY_ALIAS=my-key-alias
+MYAPP_UPLOAD_STORE_PASSWORD=*****
+MYAPP_UPLOAD_KEY_PASSWORD=*****
+
+android/app/build.gradle:
+    signingConfigs {
+        release {
+            if (project.hasProperty('MYAPP_UPLOAD_STORE_FILE')) {
+                storeFile file(MYAPP_UPLOAD_STORE_FILE)
+                storePassword MYAPP_UPLOAD_STORE_PASSWORD
+                keyAlias MYAPP_UPLOAD_KEY_ALIAS
+                keyPassword MYAPP_UPLOAD_KEY_PASSWORD
+            }
+        }
+    }
+
+
+    buildTypes {
+        release {
+            ...
+            signingConfig signingConfigs.release
+        }
+    }
+
+AAB:
+./gradlew bundleRelease
+
+:APK
+./gradlew assembleRelease
+
+---
+d736c5ed0f66eac9d794156f1f62409a4892470a5d8d545f4a8d46491d0c82aa
